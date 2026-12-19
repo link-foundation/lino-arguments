@@ -31,12 +31,32 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-lino-arguments = "0.2"
+lino-arguments = "0.6"
 ```
+
+### Preserving the caller's environment
+
+By default, the `auto-init` feature loads `.lenv` and then `.env` from the
+working directory before `main`, keeping existing environment variables.
+Command wrappers can disable this constructor and its `ctor` dependency:
+
+```toml
+[dependencies]
+lino-arguments = { version = "0.6", default-features = false }
+```
+
+With `auto-init` off, `make_config`, `make_config_from` and the re-exported
+Clap `Parser` read the existing environment without loading files or changing
+what child commands inherit. Explicit loaders such as `init_with`, builder
+file options and `LinoParser` loading methods still export values. Use
+`read_lino_env` to read a selected file without exporting it.
+
+Cargo combines features across dependencies. Check `cargo tree -e features -i lino-arguments`
+if another dependency enables `auto-init`.
 
 ## Struct-Based Usage (drop-in clap replacement)
 
-Replace `use clap::Parser` with `use lino_arguments::Parser`, add `lino_arguments::init()` before `Args::parse()` — everything else stays the same:
+With default features, replace `use clap::Parser` with `use lino_arguments::Parser`:
 
 ```rust
 use lino_arguments::Parser;
@@ -55,7 +75,6 @@ struct Args {
 }
 
 fn main() {
-    lino_arguments::init();   // loads .lenv + .env into process env
     let args = Args::parse(); // standard clap API — no changes needed
     println!("Server starting on port {}", args.port);
 }

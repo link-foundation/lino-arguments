@@ -18,7 +18,9 @@
 //!
 //! Just replace `use clap::Parser` with `use lino_arguments::Parser` —
 //! everything else stays exactly the same. `.lenv` and `.env` files are
-//! loaded automatically at startup before `main()` runs:
+//! loaded before `main()` by the default `auto-init` feature. Set
+//! `default-features = false` to skip this step and preserve the caller’s
+//! environment unless you explicitly load files.
 //!
 //! ```rust,ignore
 //! // Only change: import from lino_arguments instead of clap
@@ -76,7 +78,7 @@ use thiserror::Error;
 
 // Re-export clap's Parser (derive macro + trait) so that `#[derive(Parser)]`
 // and `Args::parse()` work as a true drop-in replacement for clap.
-// The .lenv/.env files are loaded automatically at startup via the `ctor` crate,
+// By default, .lenv/.env files are loaded automatically at startup via the `ctor` crate,
 // so `Args::parse()` sees the environment variables from these files without
 // any extra `init()` call.
 pub use clap::Parser;
@@ -124,6 +126,7 @@ pub enum ConfigError {
 /// else stays the same.
 // SAFETY: Initialization runs once before main, before application threads
 // can read or modify the environment loaded here.
+#[cfg(feature = "auto-init")]
 #[ctor::ctor(unsafe)]
 fn auto_init() {
     init();
@@ -138,9 +141,8 @@ fn auto_init() {
 /// Loads `.lenv` first (higher priority), then `.env` (lower priority).
 /// Neither overwrites existing environment variables.
 ///
-/// This is called automatically at program startup. You only need to call
-/// it manually if you want to reload files after the program has started,
-/// or if you're using [`init_with()`] with custom paths.
+/// The default `auto-init` feature calls this before `main()`. Disable default
+/// features to control when files are loaded or use [`init_with()`] exclusively.
 pub fn init() {
     load_lenv_file(".lenv").ok();
     load_env_file(".env").ok();
@@ -174,7 +176,7 @@ pub fn init_with(lenv_path: Option<&str>, env_path: Option<&str>) {
 ///
 /// For standard usage, you don't need this trait at all — just use
 /// `Args::parse()` directly and `.lenv`/`.env` files are loaded
-/// automatically at startup.
+/// at startup with the default `auto-init` feature.
 ///
 /// Use `LinoParser` methods only when you need custom file paths:
 ///
