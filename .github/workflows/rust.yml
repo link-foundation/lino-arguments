@@ -273,6 +273,9 @@ jobs:
       - name: Run tests
         run: cargo test --all-features --verbose
 
+      - name: Verify startup without default features
+        run: cargo test --no-default-features --test auto_init
+
       - name: Run doc tests
         run: cargo test --doc --verbose
 
