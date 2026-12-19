@@ -22,11 +22,11 @@ default = ["auto-init"]
 auto-init = ["dep:ctor"]
 
 [dependencies]
-clap = { version = "4.6.7", features = ["derive", "env", "string"] }
-ctor = { version = "1.0.13", optional = true }
+clap = { version = "4.6.10", features = ["derive", "env", "string"] }
+ctor = { version = "1.0.15", optional = true }
 dotenvy = "0.15.7"
 lino-env = "0.1.0"
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"
 
 [dev-dependencies]
